@@ -17,26 +17,35 @@
 
   <style>
     :root {
-      --bg: #0b251c;
-      --surface: #113326;
-      --surface-alt: #081d15;
-      --border: #1e4d3a;
-      --border-alt: #1b4535;
+      --bg: #071913;
+      --bg-grad: radial-gradient(circle at top, #123b2c 0%, #071913 62%);
+      --surface: rgba(17, 51, 38, 0.92);
+      --surface-elevated: #154030;
+      --surface-alt: #081c14;
+      --border: rgba(82, 196, 140, 0.18);
+      --border-strong: rgba(229, 193, 88, 0.35);
+      --border-alt: #194232;
       --input-border: #235843;
-      --text: #eaf2ef;
-      --text-muted: #a3c2b5;
+      --text: #eef6f2;
+      --text-muted: #9ec0b2;
       --gold: #e5c158;
-      --green: #52c41a;
-      --red: #ff4d4f;
+      --gold-bright: #f5d77f;
+      --green: #4cd97b;
+      --green-soft: rgba(76, 217, 123, 0.14);
+      --red: #ff5c60;
+      --red-soft: rgba(255, 92, 96, 0.14);
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-gold: 0 8px 22px rgba(229, 193, 88, 0.22);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { color-scheme: dark; }
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-grad);
       color: var(--text);
-      padding: 16px;
+      padding: 18px 16px 28px;
       min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
     }
@@ -53,750 +62,74 @@
       outline-offset: 2px;
     }
 
+    /* SVG Icons */
+    .ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ico-lg { width: 20px; height: 20px; }
+
     /* Branding */
+    .logo-ring {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      padding: 4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-bright), rgba(229, 193, 88, 0.15));
+      box-shadow: 0 8px 28px rgba(229, 193, 88, 0.25);
+    }
+    .logo-ring.sm {
+      padding: 3px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(229, 193, 88, 0.2);
+    }
     .app-logo, .header-logo {
       border-radius: 50%;
-      border: 2px solid var(--gold);
       object-fit: cover;
-      box-shadow: 0 4px 15px rgba(229, 193, 88, 0.25);
-      margin: 0 auto 12px auto;
       display: block;
-      background: #000;
+      background: #06140f;
     }
-    .app-logo { width: 76px; height: 76px; }
-    .header-logo { width: 60px; height: 60px; margin-bottom: 8px; }
+    .app-logo { width: 78px; height: 78px; }
+    .header-logo { width: 62px; height: 62px; }
 
     /* Lock screen */
     .lock-screen {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 20px;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 30px 22px;
       text-align: center;
-      margin-top: 30px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      margin-top: 28px;
+      box-shadow: var(--shadow-card);
     }
-    .lock-screen h1 { color: var(--gold); font-size: 20px; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
-    .lock-screen p { color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(229, 193, 88, 0.12);
+      border: 1px solid rgba(229, 193, 88, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .lock-screen h1 {
+      color: var(--gold-bright);
+      font-size: 20px;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .lock-screen p { color: var(--text-muted); font-size: 13px; margin-bottom: 22px; }
     .input-wrapper { position: relative; margin-bottom: 16px; }
-    .input-wrapper input {
-      width: 100%; padding: 14px 42px 14px 16px;
-      background: var(--surface-alt); border: 1px solid var(--input-border); border-radius: 10px;
-      color: #fff; font-size: 15px; outline: none;
-    }
-    .input-wrapper input:focus { border-color: var(--gold); }
-    .eye-btn {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 18px; padding: 4px;
-    }
-    .btn-gold {
-      width: 100%; padding: 14px; background: var(--gold); border: none; border-radius: 10px;
-      color: var(--bg); font-weight: 700; font-size: 15px; cursor: pointer; transition: opacity 0.2s;
-    }
-    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
-    .error-msg { color: var(--red); font-size: 13px; margin-top: 12px; display: none; }
-
-    /* Dashboard */
-    .header-banner { text-align: center; margin-bottom: 16px; padding: 10px 0; }
-    .urdu-poetry { font-family: 'Amiri', serif; font-size: 24px; color: var(--gold); line-height: 1.5; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-    .card h2 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 12px; }
-    .card h3 { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
-
-    /* Filters */
-    .filter-card {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 16px; margin-bottom: 16px;
-    }
-    .filter-label { font-size: 13px; font-weight: 700; color: var(--gold); white-space: nowrap; }
-    .filter-select {
-      width: 100%; padding: 10px; background: var(--surface-alt); border: 1px solid var(--input-border);
-      border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; outline: none; cursor: pointer;
-    }
-
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .sum-box { background: var(--surface-alt); border-radius: 10px; padding: 12px 8px; text-align: center; border: 1px solid var(--border-alt); }
-    .sum-box .box-label { font-size: 10px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 4px; text-transform: uppercase; }
-    .sum-box .box-value { font-size: 13px; font-weight: 700; }
-    .sum-box.collected .box-value { color: var(--green); }
-    .sum-box.spent .box-value { color: var(--red); }
-    .sum-box.balance .box-value { color: var(--gold); }
-
-    /* Lists */
-    .person-breakdown { margin-top: 16px; }
-    .person-list, .entries-list { list-style: none; margin-top: 10px; }
-    .person-item {
-      background: var(--surface-alt); border: 1px solid var(--border-alt); border-radius: 8px;
-      padding: 10px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .person-name { font-size: 13px; font-weight: 600; color: #fff; }
-    .person-amount { font-size: 13px; font-weight: 700; color: var(--green); }
-    .empty-note { text-align: center; color: var(--text-muted); font-size: 12px; padding: 8px; }
-
-    /* Entry form */
-    .type-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      flex: 1; padding: 10px; background: var(--surface-alt); border: 1px solid var(--input-border); border-radius: 8px;
-      color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; text-align: center;
-    }
-    .tab-btn.active-collection { background: #1a4d36; border-color: var(--green); color: var(--green); }
-    .tab-btn.active-expense { background: #4d1a1a; border-color: var(--red); color: var(--red); }
-
-    .form-group { margin-bottom: 12px; }
-    .form-group label, .form-group .group-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-    .form-group input, .form-group textarea {
-      width: 100%; max-width: 100%;
-      background: var(--surface-alt); border: 1px solid var(--input-border); border-radius: 8px;
-      padding: 10px 12px; color: #fff; font-size: 14px; outline: none;
-      -webkit-appearance: none; appearance: none; font-family: inherit;
-    }
-
-    .pay-mode-btns { display: flex; gap: 8px; }
-    .pay-mode-btn {
-      flex: 1; padding: 8px; background: var(--surface-alt); border: 1px solid var(--input-border); border-radius: 8px;
-      color: var(--text-muted); font-size: 12px; cursor: pointer; text-align: center;
-    }
-    .pay-mode-btn.active { border-color: var(--gold); color: var(--gold); background: #1d3d30; font-weight: 600; }
-
-    .entry-card {
-      background: var(--surface-alt); border: 1px solid var(--border-alt); border-radius: 10px;
-      padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .entry-info h4 { font-size: 14px; color: #fff; margin-bottom: 2px; }
-    .entry-info p { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
-    .entry-badge {
-      display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
-      margin-top: 4px; background: var(--gold); color: var(--bg);
-    }
-    .entry-amount { text-align: right; }
-    .entry-amount .val { font-size: 15px; font-weight: 700; }
-    .entry-amount .val.plus { color: var(--green); }
-    .entry-amount .val.minus { color: var(--red); }
-    .status-msg { text-align: center; color: var(--gold); font-size: 12px; margin-top: 8px; display: none; }
-
-    .footer-note { text-align: center; color: var(--text-muted); font-size: 11px; padding: 12px 0 4px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
-    }
-  </style>
-</head>
-<body>
-
-<div class="app-container">
-
-  <!-- LOCK SCREEN -->
-  <section id="lockScreen" class="lock-screen" aria-labelledby="lockTitle">
-    <img src="./logo.jpeg" alt="" class="app-logo" onerror="this.style.display='none'">
-    <h1 id="lockTitle">Mekhlooq Se Muhabbat</h1>
-    <p>Enter passcode to continue</p>
-
-    <form id="lockForm" novalidate>
-      <div class="input-wrapper">
-        <label for="passcode" class="sr-only">Passcode</label>
-        <input type="password" id="passcode" name="passcode" placeholder="Passcode" autocomplete="current-password" required>
-        <button type="button" class="eye-btn" id="toggleVisibilityBtn" aria-label="Show passcode" aria-pressed="false">👁️</button>
-      </div>
-      <button type="submit" class="btn-gold">Unlock Ledger</button>
-      <p id="errorMsg" class="error-msg" role="alert">Incorrect passcode</p>
-    </form>
-  </section>
-
-  <!-- DASHBOARD -->
-  <div id="dashboard" class="dashboard" hidden>
-    <h1 class="sr-only">Mekhlooq Se Muhabbat — Cloud Ledger</h1>
-
-    <header class="header-banner">
-      <img src="./logo.jpeg" alt="" class="header-logo" onerror="this.style.display='none'">
-      <p class="urdu-poetry" lang="ur" dir="rtl">اس راہ کے مسافر ہیں، اسی راہ میں ملیں گے</p>
-    </header>
-
-    <main>
-      <!-- FRIDAY / WEEK FILTER -->
-      <section class="filter-card">
-        <label for="fridayFilter" class="filter-label">📅 Select Friday:</label>
-        <select id="fridayFilter" class="filter-select">
-          <option value="ALL">All Time</option>
-        </select>
-      </section>
-
-      <!-- WEEKLY BUDGET SUMMARY -->
-      <section class="card" aria-labelledby="weekBudgetTitle">
-        <h2 id="weekBudgetTitle">Budget Summary</h2>
-        <div class="summary-grid" role="group" aria-label="Weekly totals">
-          <div class="sum-box collected">
-            <span class="box-label">Collected</span>
-            <span id="sumCollected" class="box-value">Rs. 0</span>
-          </div>
-          <div class="sum-box spent">
-            <span class="box-label">Spent</span>
-            <span id="sumSpent" class="box-value">Rs. 0</span>
-          </div>
-          <div class="sum-box balance">
-            <span class="box-label">Net Balance</span>
-            <span id="sumBalance" class="box-value">Rs. 0</span>
-          </div>
-        </div>
-
-        <div class="person-breakdown">
-          <h3>👥 Members Collection This Week</h3>
-          <ul id="weeklyPersonList" class="person-list" aria-live="polite"></ul>
-        </div>
-      </section>
-
-      <!-- LOG NEW ENTRY -->
-      <section class="card" aria-labelledby="logEntryTitle">
-        <h2 id="logEntryTitle">Log New Entry</h2>
-
-        <div class="type-tabs" role="tablist" aria-label="Entry type">
-          <button type="button" id="tabCollection" class="tab-btn active-collection" role="tab" aria-selected="true">+ Collection</button>
-          <button type="button" id="tabExpense" class="tab-btn" role="tab" aria-selected="false">− Expense</button>
-        </div>
-
-        <form id="entryForm" novalidate>
-          <div class="form-group">
-            <label id="nameLabel" for="donorName">Name *</label>
-            <input type="text" id="donorName" name="donorName" required placeholder="e.g., Ali">
-          </div>
-
-          <div class="form-group">
-            <label for="amount">Amount (PKR) *</label>
-            <input type="number" id="amount" name="amount" min="0.01" step="0.01" inputmode="decimal" required placeholder="0">
-          </div>
-
-          <div class="form-group">
-            <label for="entryDate">Date *</label>
-            <input type="date" id="entryDate" name="entryDate" required>
-          </div>
-
-          <div class="form-group">
-            <span id="payModeLabel" class="group-label">Payment Mode</span>
-            <div class="pay-mode-btns" role="radiogroup" aria-labelledby="payModeLabel">
-              <button type="button" id="modeOnline" class="pay-mode-btn active" role="radio" aria-checked="true">Online Transfer</button>
-              <button type="button" id="modeCash" class="pay-mode-btn" role="radio" aria-checked="false">Cash In Hand</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="noteText">Note</label>
-            <textarea id="noteText" name="noteText" rows="2" placeholder="Additional details..."></textarea>
-          </div>
-
-          <button type="submit" id="saveBtn" class="btn-gold">Save Collection to Cloud</button>
-          <p id="statusMsg" class="status-msg" role="status" aria-live="polite">Saving entry instantly...</p>
-        </form>
-      </section>
-
-      <!-- ACTIVITY STREAM -->
-      <section class="card" aria-labelledby="activityTitle">
-        <h2 id="activityTitle">Activity Stream</h2>
-        <ul id="entriesList" class="entries-list" aria-live="polite">
-          <li class="empty-note">Loading records…</li>
-        </ul>
-      </section>
-
-      <!-- MONTHLY REPORT & PERSON BREAKDOWN -->
-      <section class="card" aria-labelledby="monthlyReportTitle">
-        <h2 id="monthlyReportTitle">📊 Monthly Report &amp; All Contributors</h2>
-
-        <div class="filter-card" style="margin-bottom: 12px; background: var(--surface-alt);">
-          <label for="monthFilter" class="filter-label">Select Month:</label>
-          <select id="monthFilter" class="filter-select"></select>
-        </div>
-
-        <div class="summary-grid" role="group" aria-label="Monthly totals" style="margin-bottom: 14px;">
-          <div class="sum-box collected">
-            <span class="box-label">Month Total</span>
-            <span id="mSumCollected" class="box-value">Rs. 0</span>
-          </div>
-          <div class="sum-box spent">
-            <span class="box-label">Month Spent</span>
-            <span id="mSumSpent" class="box-value">Rs. 0</span>
-          </div>
-          <div class="sum-box balance">
-            <span class="box-label">Month Balance</span>
-            <span id="mSumBalance" class="box-value">Rs. 0</span>
-          </div>
-        </div>
-
-        <h3>Total Collected Per Person (Month)</h3>
-        <ul id="personBreakdownList" class="person-list" aria-live="polite"></ul>
-      </section>
-    </main>
-
-    <footer>
-      <p class="footer-note">Mekhlooq Se Muhabbat — Cloud Ledger</p>
-    </footer>
-  </div>
-</div>
-
-<script>
-(function () {
-  'use strict';
-
-  const CLOUD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWlGiiPu7XvBKO9xWu_5fWVzBSBhRJEtBllA9_oqVHa1b9QUJzRfu-llg4-bS8D_KW/exec";
-  const STORAGE_KEY_UNLOCKED = 'isUnlocked';
-  const STORAGE_KEY_ENTRIES = 'cached_msm_entries_pure';
-
-  let currentType = 'collection';
-  let currentPayMode = 'Online Transfer';
-  let allEntries = [];
-
-  const el = {
-    lockScreen: document.getElementById('lockScreen'),
-    lockForm: document.getElementById('lockForm'),
-    passcode: document.getElementById('passcode'),
-    errorMsg: document.getElementById('errorMsg'),
-    toggleVisibilityBtn: document.getElementById('toggleVisibilityBtn'),
-    dashboard: document.getElementById('dashboard'),
-    fridayFilter: document.getElementById('fridayFilter'),
-    weekBudgetTitle: document.getElementById('weekBudgetTitle'),
-    sumCollected: document.getElementById('sumCollected'),
-    sumSpent: document.getElementById('sumSpent'),
-    sumBalance: document.getElementById('sumBalance'),
-    weeklyPersonList: document.getElementById('weeklyPersonList'),
-    tabCollection: document.getElementById('tabCollection'),
-    tabExpense: document.getElementById('tabExpense'),
-    nameLabel: document.getElementById('nameLabel'),
-    donorName: document.getElementById('donorName'),
-    amount: document.getElementById('amount'),
-    entryDate: document.getElementById('entryDate'),
-    modeOnline: document.getElementById('modeOnline'),
-    modeCash: document.getElementById('modeCash'),
-    noteText: document.getElementById('noteText'),
-    entryForm: document.getElementById('entryForm'),
-    saveBtn: document.getElementById('saveBtn'),
-    statusMsg: document.getElementById('statusMsg'),
-    entriesList: document.getElementById('entriesList'),
-    monthFilter: document.getElementById('monthFilter'),
-    mSumCollected: document.getElementById('mSumCollected'),
-    mSumSpent: document.getElementById('mSumSpent'),
-    mSumBalance: document.getElementById('mSumBalance'),
-    personBreakdownList: document.getElementById('personBreakdownList')
-  };
-
-  function getLocalDateStr(d = new Date()) {
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-
-  function parseLocalDate(dateStr) {
-    if (!dateStr) return null;
-    const parts = String(dateStr).split('T')[0].split('-');
-    if (parts.length < 3) return null;
-    const year = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10) - 1;
-    const day = parseInt(parts[2], 10);
-    if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
-    return new Date(year, month, day);
-  }
-
-  function formatNeatDateTime(rawDate, rawId) {
-    const d = new Date(rawDate);
-    if (!isNaN(d.getTime()) && String(rawDate).includes('T')) {
-      const datePart = d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-      const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-      return `${datePart} • ${timePart}`;
-    }
-
-    const parsedD = parseLocalDate(rawDate);
-    const datePart = parsedD ? parsedD.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : rawDate;
-
-    if (rawId && !isNaN(Number(rawId))) {
-      const idDate = new Date(Number(rawId));
-      if (!isNaN(idDate.getTime())) {
-        const timePart = idDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-        return `${datePart} • ${timePart}`;
-      }
-    }
-    return datePart;
-  }
-
-  function getFridayEventDate(dateStr) {
-    const d = parseLocalDate(dateStr);
-    if (!d || isNaN(d.getTime())) return '';
-    const day = d.getDay();
-    const diffToFriday = (5 - day + 7) % 7;
-    d.setDate(d.getDate() + diffToFriday);
-    return getLocalDateStr(d);
-  }
-
-  function getFridayOrdinalLabel(friDateStr) {
-    const d = parseLocalDate(friDateStr);
-    if (!d) return friDateStr;
-    const dayOfMonth = d.getDate();
-    const fridayIndex = Math.ceil(dayOfMonth / 7);
-    const ordinals = ["1st", "2nd", "3rd", "4th", "5th"];
-    const ordText = ordinals[fridayIndex - 1] || `${fridayIndex}th`;
-    const monthName = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    return `${ordText} Friday (${monthName})`;
-  }
-
-  function getFridaysInMonth(year, monthZeroIndexed) {
-    const fridays = [];
-    const d = new Date(year, monthZeroIndexed, 1);
-    while (d.getMonth() === monthZeroIndexed) {
-      if (d.getDay() === 5) {
-        fridays.push(getLocalDateStr(d));
-      }
-      d.setDate(d.getDate() + 1);
-    }
-    return fridays;
-  }
-
-  // ---------- Lock screen ----------
-
-  function togglePassVisibility() {
-    const isHidden = el.passcode.type === 'password';
-    el.passcode.type = isHidden ? 'text' : 'password';
-    el.toggleVisibilityBtn.setAttribute('aria-pressed', String(isHidden));
-    el.toggleVisibilityBtn.setAttribute('aria-label', isHidden ? 'Hide passcode' : 'Show passcode');
-  }
-
-  function unlockLedger(e) {
-    e.preventDefault();
-    const val = el.passcode.value.trim().toLowerCase();
-    if (val === 'langarkahissa') {
-      localStorage.setItem(STORAGE_KEY_UNLOCKED, 'true');
-      el.errorMsg.style.display = 'none';
-      showDashboard();
-    } else {
-      el.errorMsg.style.display = 'block';
-    }
-  }
-
-  function showDashboard() {
-    el.lockScreen.style.display = 'none';
-    el.dashboard.hidden = false;
-
-    try {
-      const cached = localStorage.getItem(STORAGE_KEY_ENTRIES);
-      if (cached) {
-        allEntries = JSON.parse(cached);
-        populateFridayFilter(allEntries);
-        onFridayFilterChange();
-        populateMonthFilter(allEntries);
-        renderMonthlyReport();
-      }
-    } catch (err) {
-      console.warn(err);
-    }
-
-    fetchCloudEntries();
-  }
-
-  // ---------- Entry type / pay mode toggles ----------
-
-  function setEntryType(type) {
-    currentType = type;
-    const isCollection = type === 'collection';
-
-    el.tabCollection.className = 'tab-btn ' + (isCollection ? 'active-collection' : '');
-    el.tabExpense.className = 'tab-btn ' + (!isCollection ? 'active-expense' : '');
-    el.tabCollection.setAttribute('aria-selected', String(isCollection));
-    el.tabExpense.setAttribute('aria-selected', String(!isCollection));
-
-    el.saveBtn.innerText = isCollection ? 'Save Collection to Cloud' : 'Save Expense to Cloud';
-    el.nameLabel.innerText = isCollection ? 'Name *' : 'Expense Title / Detail *';
-  }
-
-  function setPayMode(mode) {
-    currentPayMode = mode;
-    const isOnline = mode === 'Online Transfer';
-
-    el.modeOnline.className = 'pay-mode-btn ' + (isOnline ? 'active' : '');
-    el.modeCash.className = 'pay-mode-btn ' + (!isOnline ? 'active' : '');
-    el.modeOnline.setAttribute('aria-checked', String(isOnline));
-    el.modeCash.setAttribute('aria-checked', String(!isOnline));
-  }
-
-  // ---------- Filters ----------
-
-  function populateFridayFilter(entries) {
-    const currentVal = el.fridayFilter.value;
-    const todayFri = getFridayEventDate(getLocalDateStr(new Date()));
-    const fridaySet = new Set();
-
-    if (todayFri) fridaySet.add(todayFri);
-
-    // Include all Fridays of November 2026 so 1st–4th Fridays are easy to inspect
-    getFridaysInMonth(2026, 10).forEach(f => fridaySet.add(f));
-
-    entries.forEach(item => {
-      const fri = getFridayEventDate(item.date);
-      if (fri) fridaySet.add(fri);
-    });
-
-    const sortedFridays = Array.from(fridaySet).sort().reverse();
-    el.fridayFilter.innerHTML = '<option value="ALL">All Time / All Events</option>';
-
-    sortedFridays.forEach(friDate => {
-      const label = getFridayOrdinalLabel(friDate);
-      const isThisFriday = (friDate === todayFri);
-      const opt = document.createElement('option');
-      opt.value = friDate;
-      opt.innerText = (isThisFriday ? "⭐ THIS WEEK: " : "") + label;
-      el.fridayFilter.appendChild(opt);
-    });
-
-    if (currentVal && Array.from(el.fridayFilter.options).some(o => o.value === currentVal)) {
-      el.fridayFilter.value = currentVal;
-    } else if (todayFri) {
-      el.fridayFilter.value = todayFri;
-    }
-  }
-
-  function onFridayFilterChange() {
-    const selectedFriday = el.fridayFilter.value;
-    let filtered;
-
-    if (selectedFriday === 'ALL') {
-      filtered = allEntries;
-      el.weekBudgetTitle.innerText = "Budget Summary (All Time)";
-    } else {
-      filtered = allEntries.filter(item => getFridayEventDate(item.date) === selectedFriday);
-      el.weekBudgetTitle.innerText = `Budget Summary for ${getFridayOrdinalLabel(selectedFriday)}`;
-    }
-
-    renderEntries(filtered);
-    renderPersonList(el.weeklyPersonList, filtered, 'No member collections for this period.');
-  }
-
-  function populateMonthFilter(entries) {
-    const currentVal = el.monthFilter.value;
-    const monthsSet = new Set();
-
-    const now = new Date();
-    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    monthsSet.add(currentMonthKey);
-
-    entries.forEach(item => {
-      if (item.date && String(item.date).length >= 7) {
-        monthsSet.add(String(item.date).substring(0, 7));
-      }
-    });
-
-    const sortedMonths = Array.from(monthsSet).sort().reverse();
-    el.monthFilter.innerHTML = '';
-
-    sortedMonths.forEach(mKey => {
-      const [year, month] = mKey.split('-');
-      const dateObj = new Date(parseInt(year, 10), parseInt(month, 10) - 1, 1);
-      const opt = document.createElement('option');
-      opt.value = mKey;
-      opt.innerText = dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      el.monthFilter.appendChild(opt);
-    });
-
-    el.monthFilter.value = (currentVal && monthsSet.has(currentVal)) ? currentVal : currentMonthKey;
-  }
-
-  // ---------- Rendering ----------
-
-  function renderPersonList(container, entries, emptyText) {
-    container.innerHTML = '';
-    const personTotals = {};
-
-    entries.forEach(item => {
-      if (item.type === 'collection') {
-        const amt = parseFloat(item.amount) || 0;
-        const name = (item.name || 'Anonymous').trim();
-        personTotals[name] = (personTotals[name] || 0) + amt;
-      }
-    });
-
-    const sortedPersons = Object.keys(personTotals)
-      .map(name => ({ name, amount: personTotals[name] }))
-      .sort((a, b) => b.amount - a.amount);
-
-    if (sortedPersons.length === 0) {
-      container.innerHTML = `<li class="empty-note">${emptyText}</li>`;
-      return;
-    }
-
-    sortedPersons.forEach(p => {
-      const li = document.createElement('li');
-      li.className = 'person-item';
-      li.innerHTML = `
-        <span class="person-name"><span aria-hidden="true">👤</span> ${escapeHtml(p.name)}</span>
-        <span class="person-amount">Rs. ${p.amount.toLocaleString()}</span>
-      `;
-      container.appendChild(li);
-    });
-  }
-
-  function renderMonthlyReport() {
-    const monthKey = el.monthFilter.value;
-    if (!monthKey) return;
-
-    const monthEntries = allEntries.filter(item => item.date && String(item.date).startsWith(monthKey));
-
-    let mCol = 0;
-    let mExp = 0;
-    monthEntries.forEach(item => {
-      const amt = parseFloat(item.amount) || 0;
-      if (item.type === 'collection') mCol += amt;
-      else mExp += amt;
-    });
-
-    el.mSumCollected.innerText = `Rs. ${mCol.toLocaleString()}`;
-    el.mSumSpent.innerText = `Rs. ${mExp.toLocaleString()}`;
-    el.mSumBalance.innerText = `Rs. ${(mCol - mExp).toLocaleString()}`;
-
-    renderPersonList(el.personBreakdownList, monthEntries, 'No collections recorded for this month.');
-  }
-
-  function renderEntries(entries) {
-    el.entriesList.innerHTML = '';
-    let totalCol = 0;
-    let totalExp = 0;
-
-    if (!entries || entries.length === 0) {
-      el.entriesList.innerHTML = '<li class="empty-note">No entries logged for this selection.</li>';
-    } else {
-      entries.forEach(item => {
-        const amt = parseFloat(item.amount) || 0;
-        if (item.type === 'collection') totalCol += amt;
-        else totalExp += amt;
-
-        const neatDateTime = formatNeatDateTime(item.date, item.id);
-        const isCollection = item.type === 'collection';
-
-        const li = document.createElement('li');
-        li.className = 'entry-card';
-        li.innerHTML = `
-          <div class="entry-info">
-            <h4>${escapeHtml(item.name)}</h4>
-            <p>${neatDateTime} • ${escapeHtml(item.mode || '')}</p>
-            <span class="entry-badge">${escapeHtml(String(item.type).toUpperCase())}</span>
-          </div>
-          <div class="entry-amount">
-            <div class="val ${isCollection ? 'plus' : 'minus'}">
-              ${isCollection ? '+' : '−'}Rs. ${amt.toLocaleString()}
-            </div>
-          </div>
-        `;
-        el.entriesList.appendChild(li);
-      });
-    }
-
-    el.sumCollected.innerText = `Rs. ${totalCol.toLocaleString()}`;
-    el.sumSpent.innerText = `Rs. ${totalExp.toLocaleString()}`;
-    el.sumBalance.innerText = `Rs. ${(totalCol - totalExp).toLocaleString()}`;
-  }
-
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
-  }
-
-  // ---------- Cloud sync ----------
-
-  async function fetchCloudEntries() {
-    if (allEntries.length === 0) {
-      el.entriesList.innerHTML = '<li class="empty-note">Syncing with cloud…</li>';
-    }
-
-    try {
-      const response = await fetch(CLOUD_SCRIPT_URL + "?t=" + Date.now());
-      const data = await response.json();
-      if (!Array.isArray(data)) return;
-
-      allEntries = data.slice().reverse();
-      localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
-
-      populateFridayFilter(allEntries);
-      onFridayFilterChange();
-      populateMonthFilter(allEntries);
-      renderMonthlyReport();
-    } catch (err) {
-      if (allEntries.length === 0) {
-        el.entriesList.innerHTML = '<li class="empty-note" style="color: var(--red);">Failed to load data. Check your internet connection.</li>';
-      }
-    }
-  }
-
-  async function saveEntry(e) {
-    e.preventDefault();
-    const cleanName = el.donorName.value.trim();
-    const numericAmount = parseFloat(el.amount.value);
-    const chosenDate = el.entryDate.value;
-
-    if (!cleanName || isNaN(numericAmount) || numericAmount <= 0 || !chosenDate) {
-      window.alert("Please enter a valid name, amount greater than 0, and date.");
-      return;
-    }
-
-    el.saveBtn.disabled = true;
-    el.statusMsg.style.display = 'block';
-
-    const payload = {
-      action: "add",
-      id: Date.now(),
-      type: currentType,
-      name: cleanName,
-      amount: numericAmount,
-      date: chosenDate,
-      mode: currentPayMode,
-      note: el.noteText.value.trim()
-    };
-
-    try {
-      await fetch(CLOUD_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-
-      allEntries.unshift(payload);
-      localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
-
-      populateFridayFilter(allEntries);
-      onFridayFilterChange();
-      populateMonthFilter(allEntries);
-      renderMonthlyReport();
-
-      el.entryForm.reset();
-      el.entryDate.value = getLocalDateStr();
-      el.statusMsg.style.display = 'none';
-      el.saveBtn.disabled = false;
-
-      fetchCloudEntries();
-    } catch (err) {
-      window.alert("Error saving data. Please try again.");
-      el.statusMsg.style.display = 'none';
-      el.saveBtn.disabled = false;
-    }
-  }
-
-  // ---------- Init ----------
-
-  function init() {
-    el.entryDate.value = getLocalDateStr();
-
-    el.lockForm.addEventListener('submit', unlockLedger);
-    el.toggleVisibilityBtn.addEventListener('click', togglePassVisibility);
-
-    el.tabCollection.addEventListener('click', () => setEntryType('collection'));
-    el.tabExpense.addEventListener('click', () => setEntryType('expense'));
-    el.modeOnline.addEventListener('click', () => setPayMode('Online Transfer'));
-    el.modeCash.addEventListener('click', () => setPayMode('Cash In Hand'));
-
-    el.fridayFilter.addEventListener('change', onFridayFilterChange);
-    el.monthFilter.addEventListener('change', renderMonthlyReport);
-    el.entryForm.addEventListener('submit', saveEntry);
-
-    if (localStorage.getItem(STORAGE_KEY_UNLOCKED) === 'true') {
-      showDashboard();
-    }
-  }
-
-  init();
-})();
-</script>
-
-</body>
-</html>
