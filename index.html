@@ -262,7 +262,7 @@
 
           <div class="form-group">
             <label for="amount">Amount (PKR) *</label>
-            <input type="number" id="amount" name="amount" min="0" step="0.01" inputmode="decimal" required placeholder="0">
+            <input type="number" id="amount" name="amount" min="0.01" step="0.01" inputmode="decimal" required placeholder="0">
           </div>
 
           <div class="form-group">
@@ -283,7 +283,7 @@
             <textarea id="noteText" name="noteText" rows="2" placeholder="Additional details..."></textarea>
           </div>
 
-          <button type="submit" id="saveBtn" class="btn-gold">Save Entry to Cloud</button>
+          <button type="submit" id="saveBtn" class="btn-gold">Save Collection to Cloud</button>
           <p id="statusMsg" class="status-msg" role="status" aria-live="polite">Saving entry instantly...</p>
         </form>
       </section>
@@ -343,7 +343,6 @@
   let currentPayMode = 'Online Transfer';
   let allEntries = [];
 
-  // Cached DOM references
   const el = {
     lockScreen: document.getElementById('lockScreen'),
     lockForm: document.getElementById('lockForm'),
@@ -388,7 +387,11 @@
     if (!dateStr) return null;
     const parts = String(dateStr).split('T')[0].split('-');
     if (parts.length < 3) return null;
-    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
+    return new Date(year, month, day);
   }
 
   function formatNeatDateTime(rawDate, rawId) {
@@ -432,6 +435,18 @@
     return `${ordText} Friday (${monthName})`;
   }
 
+  function getFridaysInMonth(year, monthZeroIndexed) {
+    const fridays = [];
+    const d = new Date(year, monthZeroIndexed, 1);
+    while (d.getMonth() === monthZeroIndexed) {
+      if (d.getDay() === 5) {
+        fridays.push(getLocalDateStr(d));
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    return fridays;
+  }
+
   // ---------- Lock screen ----------
 
   function togglePassVisibility() {
@@ -446,6 +461,7 @@
     const val = el.passcode.value.trim().toLowerCase();
     if (val === 'langarkahissa') {
       localStorage.setItem(STORAGE_KEY_UNLOCKED, 'true');
+      el.errorMsg.style.display = 'none';
       showDashboard();
     } else {
       el.errorMsg.style.display = 'block';
@@ -505,6 +521,10 @@
     const fridaySet = new Set();
 
     if (todayFri) fridaySet.add(todayFri);
+
+    // Include all Fridays of November 2026 so 1st–4th Fridays are easy to inspect
+    getFridaysInMonth(2026, 10).forEach(f => fridaySet.add(f));
+
     entries.forEach(item => {
       const fri = getFridayEventDate(item.date);
       if (fri) fridaySet.add(fri);
@@ -522,7 +542,11 @@
       el.fridayFilter.appendChild(opt);
     });
 
-    el.fridayFilter.value = (currentVal && currentVal !== 'ALL') ? currentVal : todayFri;
+    if (currentVal && Array.from(el.fridayFilter.options).some(o => o.value === currentVal)) {
+      el.fridayFilter.value = currentVal;
+    } else if (todayFri) {
+      el.fridayFilter.value = todayFri;
+    }
   }
 
   function onFridayFilterChange() {
@@ -560,14 +584,14 @@
 
     sortedMonths.forEach(mKey => {
       const [year, month] = mKey.split('-');
-      const dateObj = new Date(parseInt(year), parseInt(month) - 1, 1);
+      const dateObj = new Date(parseInt(year, 10), parseInt(month, 10) - 1, 1);
       const opt = document.createElement('option');
       opt.value = mKey;
       opt.innerText = dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
       el.monthFilter.appendChild(opt);
     });
 
-    el.monthFilter.value = currentVal || currentMonthKey;
+    el.monthFilter.value = (currentVal && monthsSet.has(currentVal)) ? currentVal : currentMonthKey;
   }
 
   // ---------- Rendering ----------
@@ -680,8 +704,9 @@
     try {
       const response = await fetch(CLOUD_SCRIPT_URL + "?t=" + Date.now());
       const data = await response.json();
-      allEntries = data.reverse();
+      if (!Array.isArray(data)) return;
 
+      allEntries = data.slice().reverse();
       localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
 
       populateFridayFilter(allEntries);
@@ -697,6 +722,15 @@
 
   async function saveEntry(e) {
     e.preventDefault();
+    const cleanName = el.donorName.value.trim();
+    const numericAmount = parseFloat(el.amount.value);
+    const chosenDate = el.entryDate.value;
+
+    if (!cleanName || isNaN(numericAmount) || numericAmount <= 0 || !chosenDate) {
+      window.alert("Please enter a valid name, amount greater than 0, and date.");
+      return;
+    }
+
     el.saveBtn.disabled = true;
     el.statusMsg.style.display = 'block';
 
@@ -704,23 +738,26 @@
       action: "add",
       id: Date.now(),
       type: currentType,
-      name: el.donorName.value,
-      amount: parseFloat(el.amount.value),
-      date: el.entryDate.value,
+      name: cleanName,
+      amount: numericAmount,
+      date: chosenDate,
       mode: currentPayMode,
-      note: el.noteText.value
+      note: el.noteText.value.trim()
     };
-
-    allEntries.unshift(payload);
-    populateFridayFilter(allEntries);
-    onFridayFilterChange();
-    renderMonthlyReport();
 
     try {
       await fetch(CLOUD_SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify(payload)
       });
+
+      allEntries.unshift(payload);
+      localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
+
+      populateFridayFilter(allEntries);
+      onFridayFilterChange();
+      populateMonthFilter(allEntries);
+      renderMonthlyReport();
 
       el.entryForm.reset();
       el.entryDate.value = getLocalDateStr();
