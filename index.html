@@ -214,7 +214,7 @@
           <button type="button" id="syncBtn" class="round" aria-label="Refresh"><svg class="ico"><use href="#i-sync"/></svg></button>
         </div>
         <div class="balance">
-          <div class="balance-label">Total Balance
+          <div class="balance-label">Total Balance (all time)
             <button type="button" id="hideBtn" aria-label="Show or hide amounts"><svg class="ico"><use href="#i-eye"/></svg></button>
           </div>
           <div id="totalBalance" class="balance-value money">Rs. 0</div>
@@ -236,7 +236,7 @@
 
       <div id="homeContent">
         <div class="bank">
-          <small>Balance (selected Friday)</small>
+          <small id="cardLabel">Balance (selected Friday only)</small>
           <b id="sumBalance" class="money">Rs. 0</b>
           <em>Mekhlooq Se Muhabbat</em>
           <div class="bank-split"><span>In <i id="sumCollected" class="money">Rs. 0</i></span><span>Out <i id="sumSpent" class="money">Rs. 0</i></span></div>
@@ -334,7 +334,7 @@
 
   const $ = id => document.getElementById(id);
   const el = {};
-  ['welcome','startBtn','totalBalance','chart','breakdown','showIn','showOut','dashboard','fridayFilter','weekBudgetTitle',
+  ['welcome','startBtn','totalBalance','cardLabel','chart','breakdown','showIn','showOut','dashboard','fridayFilter','weekBudgetTitle',
    'sumCollected','sumSpent','sumBalance','weeklyPersonList','recentList','tabCollection','tabExpense','nameLabel',
    'donorName','amount','entryDate','modeOnline','modeCash','noteText','entryForm','saveBtn','entriesList',
    'monthFilter','mSumCollected','mSumSpent','mSumBalance','personBreakdownList','backdrop','closeSheet','toast',
@@ -430,7 +430,7 @@
     showView('home');
     try {
       const cached = localStorage.getItem(STORAGE_KEY_ENTRIES);
-      if (cached) allEntries = JSON.parse(cached);
+      if (cached) allEntries = JSON.parse(cached).map(cleanEntry);
     } catch (err) {}
     refreshUI();
     fetchCloudEntries();
@@ -503,6 +503,7 @@
   function onFridayFilterChange() {
     const sel = el.fridayFilter.value;
     const filtered = sel === 'ALL' ? allEntries : allEntries.filter(i => getFridayEventDate(i.date) === sel);
+    el.cardLabel.innerText = sel === 'ALL' ? 'Balance (all time)' : 'Balance (selected Friday only)';
     el.weekBudgetTitle.innerText = sel === 'ALL' ? 'Showing all time' : `Showing ${getFridayOrdinalLabel(sel)}`;
     renderEntries(filtered);
     renderPersonList(el.weeklyPersonList, filtered, 'No member collections yet.');
@@ -598,11 +599,17 @@
     el.sumBalance.innerText = money(col - exp);
   }
 
+  // Google Sheets can send dates as UTC time (a day early in Pakistan) and amounts as text like "1,500".
+  function cleanEntry(i) {
+    const date = /T.*Z$/.test(String(i.date)) ? getLocalDateStr(new Date(i.date)) : i.date;
+    return { ...i, date, amount: parseFloat(String(i.amount).replace(/,/g, '')) || 0 };
+  }
+
   async function getCloud() {
     const res = await fetch(CLOUD_SCRIPT_URL + "?t=" + Date.now());
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error('Bad response');
-    return data;
+    return data.map(cleanEntry);
   }
 
   // Sends waiting entries, then reloads. Checks the cloud first so nothing is sent twice.
