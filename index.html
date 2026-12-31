@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06573c">
+<meta name="theme-color" content="#0b0b10">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Mekhlooq Se Muhabbat — Cloud Ledger</title>
 <link rel="icon" type="image/jpeg" href="./logo.jpeg">
@@ -132,6 +132,42 @@
 
   .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 20; background: var(--text); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+  /* Dark theme */
+  :root { --green-900:#111118; --green-700:#111118; --green-500:#ff1f6b; --gold:#ff1f6b; --bg:#fff; --shadow:none; }
+  body { background:#0b0b10; }
+  .app { background:#0b0b10; }
+  .welcome { min-height:100vh; position:relative; overflow:hidden; background:#000; color:#fff; }
+  .welcome .blobs { position:absolute; inset:0; width:100%; height:100%; }
+  .welcome h1 { position:relative; padding:27vh 30px 0; font-size:30px; font-weight:500; text-shadow:0 2px 14px #000; }
+  .welcome h1 b { font-size:38px; font-weight:800; }
+  .welcome button { position:absolute; right:0; bottom:0; border:0; background:#ff1f6b; color:#fff; font-size:18px; font-weight:700; padding:32px 44px; border-radius:40px 0 0 0; }
+  .top { background:#0b0b10; border-radius:0; padding-bottom:18px; }
+  .brand { text-align:center; }
+  .balance { text-align:center; }
+  .balance-label { justify-content:center; }
+  #chart { width:100%; display:block; margin-top:10px; overflow:visible; }
+  .months { display:flex; justify-content:space-between; font-size:11px; color:#777784; margin-top:8px; }
+  .months span { padding:4px 10px; border-radius:9px; }
+  .months span:last-child { background:#ff1f6b; color:#fff; }
+  main { background:#fff; border-radius:32px 32px 0 0; padding:10px 18px 110px; min-height:60vh; }
+  .grab { width:34px; height:4px; border-radius:4px; background:#ddd; margin:0 auto 14px; }
+  .card { padding:12px 0; margin-bottom:8px; }
+  .actions { margin-top:0; padding:4px 0 14px; }
+  .action span, .action.gold span, .action.red span { background:#f4f4f7; color:#111118; }
+  .filter { background:none; }
+  .bank { position:relative; overflow:hidden; background:#17171f; color:#fff; border-radius:22px; padding:44px 22px 20px; margin-bottom:8px; box-shadow:0 16px 30px rgba(17,17,24,.28); }
+  .bank .blobs { position:absolute; inset:0; width:100%; height:100%; }
+  .bank > small, .bank > b, .bank-split { position:relative; display:block; }
+  .bank > small { font-size:11px; opacity:.75; }
+  .bank > b { font-size:30px; font-weight:800; }
+  .bank-split { display:flex; gap:18px; font-size:12px; margin-top:12px; }
+  .bank-split i { font-style:normal; font-weight:800; }
+  .avatar, .avatar.out { background:#f4f4f7; color:#111118; }
+  .nav { grid-template-columns:repeat(4,1fr); }
+  .nav button.on { color:#ff1f6b; }
+  .nav .fab span { background:#ff1f6b; color:#fff; }
+  .view-title { padding-top:6px; }
 </style>
 </head>
 <body>
@@ -149,22 +185,10 @@
 </svg>
 
 <div class="app">
-  <section id="lockScreen" class="lock">
-    <div class="lock-top">
-      <img src="./logo.jpeg" alt="" class="logo" onerror="this.style.display='none'">
-      <h1>Mekhlooq Se Muhabbat</h1>
-      <p>Cloud Ledger</p>
-    </div>
-    <form id="lockForm" class="lock-panel" novalidate>
-      <h2>Enter your passcode</h2>
-      <div class="pass">
-        <label for="passcode" class="sr-only">Passcode</label>
-        <input type="password" id="passcode" placeholder="Passcode" autocomplete="current-password">
-        <button type="button" id="toggleVisibilityBtn" aria-label="Show or hide passcode"><svg class="ico"><use href="#i-eye"/></svg></button>
-      </div>
-      <button type="submit" class="btn">Unlock Ledger</button>
-      <p id="errorMsg" class="error">Incorrect passcode</p>
-    </form>
+  <section id="welcome" class="welcome">
+    <svg class="blobs" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#1d1d29" d="M0 0H230C190 90 260 160 150 190S40 90 0 150Z"/><path fill="#ff1f6b" d="M270 0H390V190C330 230 300 150 260 110S250 40 270 0Z"/><path fill="#7b1cf0" d="M40 430C110 360 250 400 240 500S130 560 150 660S20 720 10 620S-10 480 40 430Z"/><path fill="#ffc21a" d="M390 390C300 370 240 450 300 530S270 690 390 700Z"/><path fill="#19e6ff" d="M0 690C90 660 200 720 190 844H0Z"/></svg>
+    <h1>Mekhlooq<br><b>Se Muhabbat</b></h1>
+    <button type="button" id="startBtn">Start</button>
   </section>
 
   <div id="dashboard" hidden>
@@ -172,24 +196,22 @@
       <header class="top">
         <div class="top-row">
           <img src="./logo.jpeg" alt="" class="logo" onerror="this.style.display='none'">
-          <div class="brand"><small>Assalam o Alaikum</small><strong>Mekhlooq Se Muhabbat</strong></div>
+          <div class="brand"><strong>Ledger</strong></div>
           <button type="button" id="syncBtn" class="round" aria-label="Refresh"><svg class="ico"><use href="#i-sync"/></svg></button>
-          <button type="button" id="lockBtn" class="round" aria-label="Lock"><svg class="ico"><use href="#i-lock"/></svg></button>
         </div>
         <div class="balance">
-          <div class="balance-label">Net Balance
+          <div class="balance-label">Total Balance
             <button type="button" id="hideBtn" aria-label="Show or hide amounts"><svg class="ico"><use href="#i-eye"/></svg></button>
           </div>
-          <div id="sumBalance" class="balance-value money">Rs. 0</div>
-          <div class="split">
-            <div><small>↓ Collected</small><b id="sumCollected" class="money">Rs. 0</b></div>
-            <div><small>↑ Spent</small><b id="sumSpent" class="money">Rs. 0</b></div>
-          </div>
+          <div id="totalBalance" class="balance-value money">Rs. 0</div>
         </div>
+        <svg id="chart" viewBox="0 0 340 120" role="img" aria-label="Collections in the last 6 months"></svg>
+        <div id="months" class="months"></div>
       </header>
     </div>
 
     <main>
+      <div class="grab"></div>
       <div id="homeActions" class="card actions">
         <button type="button" class="action" data-add="collection"><span><svg class="ico"><use href="#i-plus"/></svg></span>Collection</button>
         <button type="button" class="action red" data-add="expense"><span><svg class="ico"><use href="#i-minus"/></svg></span>Expense</button>
@@ -208,12 +230,18 @@
       </div>
 
       <div id="homeContent">
+        <div class="bank">
+          <svg class="blobs" viewBox="0 0 340 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ff1f6b" d="M220 0H340V70C290 100 280 40 240 45S200 15 220 0Z"/><path fill="#7b1cf0" d="M340 100C290 90 250 130 270 190H340Z"/><path fill="#19e6ff" d="M120 190C130 140 200 140 215 190Z"/><path fill="#ffc21a" d="M0 150C40 130 70 160 60 190H0Z"/></svg>
+          <small>Balance (selected Friday)</small>
+          <b id="sumBalance" class="money">Rs. 0</b>
+          <div class="bank-split"><span>In <i id="sumCollected" class="money">Rs. 0</i></span><span>Out <i id="sumSpent" class="money">Rs. 0</i></span></div>
+        </div>
         <section class="card">
           <h2>Members Collection</h2>
           <ul id="weeklyPersonList"></ul>
         </section>
         <section class="card">
-          <h2>Recent Activity <button type="button" class="link" data-view="history">See all</button></h2>
+          <h2>Transactions <button type="button" class="link" data-view="history">See all</button></h2>
           <ul id="recentList"></ul>
         </section>
         <p class="poetry" lang="ur" dir="rtl">اس راہ کے مسافر ہیں، اسی راہ میں ملیں گے</p>
@@ -247,7 +275,6 @@
       <button type="button" data-view="history"><svg class="ico"><use href="#i-list"/></svg>History</button>
       <button type="button" class="fab" data-add="collection" aria-label="Add entry"><span><svg class="ico"><use href="#i-plus"/></svg></span>Add</button>
       <button type="button" data-view="report"><svg class="ico"><use href="#i-chart"/></svg>Report</button>
-      <button type="button" id="navLock"><svg class="ico"><use href="#i-lock"/></svg>Lock</button>
     </nav>
 
     <div id="backdrop" class="backdrop" hidden>
@@ -284,7 +311,7 @@
 (function () {
   'use strict';
   const CLOUD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWlGiiPu7XvBKO9xWu_5fWVzBSBhRJEtBllA9_oqVHa1b9QUJzRfu-llg4-bS8D_KW/exec";
-  const STORAGE_KEY_UNLOCKED = 'isUnlocked';
+  const STORAGE_KEY_STARTED = 'msm_started';
   const STORAGE_KEY_ENTRIES = 'cached_msm_entries_v2';
   const STORAGE_KEY_PENDING = 'msm_pending_v1';
   let syncing = false;
@@ -295,11 +322,11 @@
 
   const $ = id => document.getElementById(id);
   const el = {};
-  ['lockScreen','lockForm','passcode','errorMsg','toggleVisibilityBtn','dashboard','fridayFilter','weekBudgetTitle',
+  ['welcome','startBtn','totalBalance','chart','months','dashboard','fridayFilter','weekBudgetTitle',
    'sumCollected','sumSpent','sumBalance','weeklyPersonList','recentList','tabCollection','tabExpense','nameLabel',
    'donorName','amount','entryDate','modeOnline','modeCash','noteText','entryForm','saveBtn','entriesList',
    'monthFilter','mSumCollected','mSumSpent','mSumBalance','personBreakdownList','backdrop','closeSheet','toast',
-   'search','shareBtn','syncBtn','lockBtn','navLock','hideBtn','viewTitle','homeActions','homeContent','fridayBlock'
+   'search','shareBtn','syncBtn','hideBtn','viewTitle','homeActions','homeContent','fridayBlock'
   ].forEach(id => el[id] = $(id));
 
   const money = n => `Rs. ${n.toLocaleString()}`;
@@ -385,24 +412,9 @@
     setTimeout(() => el.toast.hidden = true, 2500);
   }
 
-  function unlockLedger(e) {
-    e.preventDefault();
-    if (el.passcode.value.trim().toLowerCase() === 'langarkahissa') {
-      localStorage.setItem(STORAGE_KEY_UNLOCKED, 'true');
-      el.errorMsg.style.display = 'none';
-      el.passcode.value = '';
-      showDashboard();
-    } else {
-      el.errorMsg.style.display = 'block';
-    }
-  }
-  function lockLedger() {
-    localStorage.removeItem(STORAGE_KEY_UNLOCKED);
-    el.dashboard.hidden = true;
-    el.lockScreen.hidden = false;
-  }
   function showDashboard() {
-    el.lockScreen.hidden = true;
+    localStorage.setItem(STORAGE_KEY_STARTED, 'true');
+    el.welcome.hidden = true;
     el.dashboard.hidden = false;
     showView('home');
     try {
@@ -413,7 +425,25 @@
     fetchCloudEntries();
   }
 
+  function renderChart() {
+    const now = new Date();
+    const months = [5,4,3,2,1,0].map(n => new Date(now.getFullYear(), now.getMonth() - n, 1));
+    const values = months.map(m => allEntries
+      .filter(i => i.type === 'collection' && String(i.date).startsWith(getLocalDateStr(m).slice(0, 7)))
+      .reduce((t, i) => t + (parseFloat(i.amount) || 0), 0));
+    const max = Math.max(...values, 1);
+    const pts = values.map((v, i) => [10 + i * 64, 110 - (v / max) * 100]);
+    const line = pts.map((p, i) => i ? `C${p[0] - 32} ${pts[i-1][1]} ${p[0] - 32} ${p[1]} ${p[0]} ${p[1]}` : `M${p[0]} ${p[1]}`).join(' ');
+    const [x, y] = pts[5];
+    el.chart.innerHTML = `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff1f6b" stop-opacity=".45"/><stop offset="1" stop-color="#ff1f6b" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line} L330 120 L10 120Z" fill="url(#fade)"/><path d="${line}" fill="none" stroke="#ff1f6b" stroke-width="3"/>
+      <circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#ff1f6b" stroke-width="3"/>`;
+    el.months.innerHTML = months.map(m => `<span>${m.toLocaleDateString('en-US', { month: 'short' })}</span>`).join('');
+    el.totalBalance.innerText = money(allEntries.reduce((t, i) => t + (i.type === 'collection' ? 1 : -1) * (parseFloat(i.amount) || 0), 0));
+  }
+
   function refreshUI() {
+    renderChart();
     populateFridayFilter(allEntries);
     onFridayFilterChange();
     populateMonthFilter(allEntries);
@@ -609,15 +639,12 @@
 
   function init() {
     el.entryDate.value = getLocalDateStr();
-    el.lockForm.addEventListener('submit', unlockLedger);
-    el.toggleVisibilityBtn.addEventListener('click', () => el.passcode.type = el.passcode.type === 'password' ? 'text' : 'password');
+    el.startBtn.addEventListener('click', showDashboard);
     document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
     document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.add)));
     el.closeSheet.addEventListener('click', closeSheet);
     el.backdrop.addEventListener('click', e => { if (e.target === el.backdrop) closeSheet(); });
     el.syncBtn.addEventListener('click', () => { toast('Refreshing…'); fetchCloudEntries(); });
-    el.lockBtn.addEventListener('click', lockLedger);
-    el.navLock.addEventListener('click', lockLedger);
     el.hideBtn.addEventListener('click', () => el.dashboard.classList.toggle('hide-money'));
     el.tabCollection.addEventListener('click', () => setEntryType('collection'));
     el.tabExpense.addEventListener('click', () => setEntryType('expense'));
@@ -630,7 +657,7 @@
     el.shareBtn.addEventListener('click', shareReport);
     window.addEventListener('online', fetchCloudEntries);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    if (localStorage.getItem(STORAGE_KEY_UNLOCKED) === 'true') showDashboard();
+    if (localStorage.getItem(STORAGE_KEY_STARTED) === 'true') showDashboard();
   }
 
   init();
