@@ -7,7 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Mekhlooq Se Muhabbat — Cloud Ledger</title>
 <link rel="icon" type="image/jpeg" href="./logo.jpeg">
-<link rel="apple-touch-icon" href="./logo.jpeg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@
     --in: #0b8a5c; --in-soft: #e3f5ed; --out: #d64545; --out-soft: #fdeaea;
     --shadow: 0 4px 18px rgba(16, 52, 38, .07);
   }
-- { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
   button, input, select, textarea { font-family: inherit; }
@@ -219,10 +220,13 @@
       </div>
 
       <section id="view-history" class="card" hidden>
+        <label for="search" class="sr-only">Search</label>
+        <input type="search" id="search" placeholder="Search name or note…">
         <ul id="entriesList"><li class="empty">Loading records…</li></ul>
       </section>
 
       <div id="view-report" hidden>
+        <button type="button" id="shareBtn" class="btn" style="margin-bottom:14px">Share Report on WhatsApp</button>
         <section class="card">
           <div class="filter"><label for="monthFilter">Month</label><select id="monthFilter"></select></div>
           <div class="stats">
@@ -269,7 +273,6 @@
           </div>
           <div class="field"><label for="noteText">Note (optional)</label><textarea id="noteText" rows="2" placeholder="Additional details..."></textarea></div>
           <button type="submit" id="saveBtn" class="btn">Save Collection</button>
-          <p id="statusMsg" class="status">Saving entry…</p>
         </form>
       </div>
     </div>
@@ -283,6 +286,8 @@
   const CLOUD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWlGiiPu7XvBKO9xWu_5fWVzBSBhRJEtBllA9_oqVHa1b9QUJzRfu-llg4-bS8D_KW/exec";
   const STORAGE_KEY_UNLOCKED = 'isUnlocked';
   const STORAGE_KEY_ENTRIES = 'cached_msm_entries_v2';
+  const STORAGE_KEY_PENDING = 'msm_pending_v1';
+  let syncing = false;
 
   let currentType = 'collection';
   let currentPayMode = 'Online Transfer';
@@ -292,9 +297,9 @@
   const el = {};
   ['lockScreen','lockForm','passcode','errorMsg','toggleVisibilityBtn','dashboard','fridayFilter','weekBudgetTitle',
    'sumCollected','sumSpent','sumBalance','weeklyPersonList','recentList','tabCollection','tabExpense','nameLabel',
-   'donorName','amount','entryDate','modeOnline','modeCash','noteText','entryForm','saveBtn','statusMsg','entriesList',
+   'donorName','amount','entryDate','modeOnline','modeCash','noteText','entryForm','saveBtn','entriesList',
    'monthFilter','mSumCollected','mSumSpent','mSumBalance','personBreakdownList','backdrop','closeSheet','toast',
-   'syncBtn','lockBtn','navLock','hideBtn','viewTitle','homeActions','homeContent','fridayBlock'
+   'search','shareBtn','syncBtn','lockBtn','navLock','hideBtn','viewTitle','homeActions','homeContent','fridayBlock'
   ].forEach(id => el[id] = $(id));
 
   const money = n => `Rs. ${n.toLocaleString()}`;
@@ -504,37 +509,84 @@
       <span class="avatar ${isCol ? '' : 'out'}">${isCol ? '↓' : '↑'}</span>
       <div class="row-main"><b>${escapeHtml(item.name)}</b>
         <small>${escapeHtml(formatNeatDateTime(item.date, item.id))}</small>
-        <small>${escapeHtml(item.mode || '')}${item.note ? ' · ' + escapeHtml(item.note) : ''}</small></div>
+        <small>${isPending(item) ? '⏳ Waiting to sync · ' : ''}${escapeHtml(item.mode || '')}${item.note ? ' · ' + escapeHtml(item.note) : ''}</small></div>
       <span class="amt money ${isCol ? 'plus' : 'minus'}">${isCol ? '+' : '−'}${money(amt)}</span>
     </li>`;
+  }
+
+  function renderHistory(entries) {
+    const q = el.search.value.trim().toLowerCase();
+    const found = q ? entries.filter(i => `${i.name} ${i.note || ''}`.toLowerCase().includes(q)) : entries;
+    el.entriesList.innerHTML = found.length ? found.map(entryRow).join('') : '<li class="empty">No entries found.</li>';
+  }
+
+  function getPending() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING)) || []; } catch (e) { return []; }
+  }
+  function setPending(list) { localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(list)); }
+  function isPending(item) { return getPending().some(p => String(p.id) === String(item.id)); }
+
+  function shareReport() {
+    const month = el.monthFilter.options[el.monthFilter.selectedIndex].text;
+    const people = Array.from(el.personBreakdownList.querySelectorAll('.row'))
+      .map(r => `• ${r.querySelector('b').textContent}: ${r.querySelector('.amt').textContent}`);
+    const text = [`*Mekhlooq Se Muhabbat — ${month}*`,
+      `Collected: ${el.mSumCollected.textContent}`,
+      `Spent: ${el.mSumSpent.textContent}`,
+      `Balance: ${el.mSumBalance.textContent}`, '', ...people].join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   }
 
   function renderEntries(entries) {
     let col = 0, exp = 0;
     entries.forEach(i => { const a = parseFloat(i.amount) || 0; if (i.type === 'collection') col += a; else exp += a; });
     const empty = '<li class="empty">No entries logged for this selection.</li>';
-    el.entriesList.innerHTML = entries.length ? entries.map(entryRow).join('') : empty;
+    renderHistory(entries);
     el.recentList.innerHTML = entries.length ? entries.slice(0, 3).map(entryRow).join('') : empty;
     el.sumCollected.innerText = money(col);
     el.sumSpent.innerText = money(exp);
     el.sumBalance.innerText = money(col - exp);
   }
 
+  async function getCloud() {
+    const res = await fetch(CLOUD_SCRIPT_URL + "?t=" + Date.now());
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('Bad response');
+    return data;
+  }
+
+  // Sends waiting entries, then reloads. Checks the cloud first so nothing is sent twice.
   async function fetchCloudEntries() {
+    if (syncing) return;
+    syncing = true;
     if (!allEntries.length) el.entriesList.innerHTML = el.recentList.innerHTML = '<li class="empty">Syncing with cloud…</li>';
     try {
-      const data = await (await fetch(CLOUD_SCRIPT_URL + "?t=" + Date.now())).json();
-      if (!Array.isArray(data)) return;
-      allEntries = data.slice().reverse();
+      let data = await getCloud();
+      let sent = 0;
+      for (const entry of getPending()) {
+        if (!data.some(d => String(d.id) === String(entry.id))) {
+          const res = await fetch(CLOUD_SCRIPT_URL, { method: "POST", body: JSON.stringify(entry) });
+          if (!res.ok) throw new Error('Save failed');
+          data.push(entry);
+          sent++;
+        }
+        setPending(getPending().filter(p => String(p.id) !== String(entry.id)));
+      }
+      allEntries = getPending().reverse().concat(data.slice().reverse());
       localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
       refreshUI();
+      if (sent) toast('✓ Saved to cloud');
     } catch (err) {
-      if (!allEntries.length) el.entriesList.innerHTML = el.recentList.innerHTML = '<li class="empty">Failed to load data. Check your internet connection.</li>';
+      refreshUI();
+      if (getPending().length) toast('Saved on phone, will sync later');
+      else if (!allEntries.length) el.entriesList.innerHTML = el.recentList.innerHTML = '<li class="empty">Failed to load data. Check your internet connection.</li>';
       else toast('Offline: showing saved records');
+    } finally {
+      syncing = false;
     }
   }
 
-  async function saveEntry(e) {
+  function saveEntry(e) {
     e.preventDefault();
     const name = el.donorName.value.trim();
     const amount = parseFloat(el.amount.value);
@@ -543,25 +595,16 @@
       window.alert("Please enter a valid name, amount greater than 0, and date.");
       return;
     }
-    el.saveBtn.disabled = true;
-    el.statusMsg.style.display = 'block';
     const payload = { action: "add", id: Date.now(), type: currentType, name, amount, date, mode: currentPayMode, note: el.noteText.value.trim() };
-    try {
-      await fetch(CLOUD_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-      allEntries.unshift(payload);
-      localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
-      refreshUI();
-      el.entryForm.reset();
-      el.entryDate.value = getLocalDateStr();
-      closeSheet();
-      toast('✓ Entry saved');
-      fetchCloudEntries();
-    } catch (err) {
-      window.alert("Error saving data. Please try again.");
-    } finally {
-      el.statusMsg.style.display = 'none';
-      el.saveBtn.disabled = false;
-    }
+    setPending(getPending().concat(payload));
+    allEntries.unshift(payload);
+    localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(allEntries));
+    el.entryForm.reset();
+    el.entryDate.value = getLocalDateStr();
+    closeSheet();
+    refreshUI();
+    toast('Entry added');
+    fetchCloudEntries();
   }
 
   function init() {
@@ -583,7 +626,11 @@
     el.fridayFilter.addEventListener('change', onFridayFilterChange);
     el.monthFilter.addEventListener('change', renderMonthlyReport);
     el.entryForm.addEventListener('submit', saveEntry);
-    showDashboard();
+    el.search.addEventListener('input', onFridayFilterChange);
+    el.shareBtn.addEventListener('click', shareReport);
+    window.addEventListener('online', fetchCloudEntries);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (localStorage.getItem(STORAGE_KEY_UNLOCKED) === 'true') showDashboard();
   }
 
   init();
