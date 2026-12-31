@@ -177,6 +177,7 @@
   .nav button.on { color:#fff; }
   .nav .fab span { width:34px; height:34px; margin:0; border:0; background:#6a35b5; color:#fff; }
   .nav .fab { gap:0; font-size:0; }
+  .btn { background:#6a35b5; }
   .sheet { background:#1c1a2e; }
   .seg { background:#12111f; }
   .seg button.on { background:#6a35b5; color:#fff; }
@@ -214,7 +215,7 @@
           <button type="button" id="syncBtn" class="round" aria-label="Refresh"><svg class="ico"><use href="#i-sync"/></svg></button>
         </div>
         <div class="balance">
-          <div class="balance-label">Total Balance (all time)
+          <div class="balance-label">Cash Available
             <button type="button" id="hideBtn" aria-label="Show or hide amounts"><svg class="ico"><use href="#i-eye"/></svg></button>
           </div>
           <div id="totalBalance" class="balance-value money">Rs. 0</div>
@@ -236,10 +237,10 @@
 
       <div id="homeContent">
         <div class="bank">
-          <small id="cardLabel">Balance (selected Friday only)</small>
+          <small id="cardLabel">Collected this Friday</small>
           <b id="sumBalance" class="money">Rs. 0</b>
           <em>Mekhlooq Se Muhabbat</em>
-          <div class="bank-split"><span>In <i id="sumCollected" class="money">Rs. 0</i></span><span>Out <i id="sumSpent" class="money">Rs. 0</i></span></div>
+          <div class="bank-split"><span>Members <i id="sumCollected">0</i></span><span>Spent <i id="sumSpent" class="money">Rs. 0</i></span></div>
         </div>
         <div class="pill">
           <button type="button" id="showIn" class="on">Collection</button>
@@ -503,7 +504,7 @@
   function onFridayFilterChange() {
     const sel = el.fridayFilter.value;
     const filtered = sel === 'ALL' ? allEntries : allEntries.filter(i => getFridayEventDate(i.date) === sel);
-    el.cardLabel.innerText = sel === 'ALL' ? 'Balance (all time)' : 'Balance (selected Friday only)';
+    el.cardLabel.innerText = sel === 'ALL' ? 'Collected (all time)' : 'Collected this Friday';
     el.weekBudgetTitle.innerText = sel === 'ALL' ? 'Showing all time' : `Showing ${getFridayOrdinalLabel(sel)}`;
     renderEntries(filtered);
     renderPersonList(el.weeklyPersonList, filtered, 'No member collections yet.');
@@ -594,9 +595,9 @@
     const type = el.showOut.classList.contains('on') ? 'expense' : 'collection';
     const recent = entries.filter(i => i.type === type).slice(0, 5);
     el.recentList.innerHTML = recent.length ? recent.map(entryRow).join('') : empty;
-    el.sumCollected.innerText = money(col);
+    el.sumCollected.innerText = new Set(entries.filter(i => i.type === 'collection').map(i => normalizePersonName(i.name))).size;
     el.sumSpent.innerText = money(exp);
-    el.sumBalance.innerText = money(col - exp);
+    el.sumBalance.innerText = money(col);
   }
 
   // Google Sheets can send dates as UTC time (a day early in Pakistan) and amounts as text like "1,500".
