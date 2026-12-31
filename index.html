@@ -19,7 +19,7 @@
     --in: #0b8a5c; --in-soft: #e3f5ed; --out: #d64545; --out-soft: #fdeaea;
     --shadow: 0 4px 18px rgba(16, 52, 38, .07);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+- { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
   button, input, select, textarea { font-family: inherit; }
@@ -583,7 +583,7 @@
     el.fridayFilter.addEventListener('change', onFridayFilterChange);
     el.monthFilter.addEventListener('change', renderMonthlyReport);
     el.entryForm.addEventListener('submit', saveEntry);
-    if (localStorage.getItem(STORAGE_KEY_UNLOCKED) === 'true') showDashboard();
+    showDashboard();
   }
 
   init();
